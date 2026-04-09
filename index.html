@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>JavaScript | Destructuring nivel Ninja</title>
+    
+    <!-- Fuentes e Iconos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    
+    <!-- Prism.js (tema oscuro + JS) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+    
+    <!-- GSAP Core -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :root {
+            --bg-dark: #0a0c10;
+            --card-bg: #0f1117;
+            --js-yellow: #f7df1e;
+            --js-gold: #e6c300;
+            --js-amber: #f0b90b;
+            --text-light: #ffffff;
+            --text-muted: #9ca3af;
+            --border-subtle: #2a2f3a;
+            --font-main: 'Outfit', sans-serif;
+            --font-code: 'JetBrains Mono', monospace;
+            --safe-margin: clamp(24px, 8vw, 48px);
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            touch-action: pan-y;
+        }
+
+        .cinema-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            touch-action: pan-y;
+        }
+
+        .horizontal-track {
+            display: flex;
+            flex-direction: row;
+            flex-wrap: nowrap;
+            height: 100%;
+            will-change: transform;
+            cursor: grab;
+        }
+        .horizontal-track:active {
+            cursor: grabbing;
+        }
+
+        .slide {
+            flex: 0 0 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 0 var(--safe-margin);
+            position: relative;
+            overflow-y: auto;
+            background-color: var(--card-bg);
+            background-image: 
+                radial-gradient(circle at 70% 30%, rgba(247, 223, 30, 0.08) 0%, rgba(0, 0, 0, 0) 70%),
+                linear-gradient(rgba(247, 223, 30, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(247, 223, 30, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            background-position: 0 0;
+            background-repeat: no-repeat, repeat, repeat;
+            border-right: 1px solid var(--border-subtle);
+            scrollbar-width: thin;
+        }
+        .slide::-webkit-scrollbar {
+            width: 3px;
+            background: transparent;
+        }
+        .slide::-webkit-scrollbar-thumb {
+            background: var(--js-yellow);
+            border-radius: 3px;
+        }
+
+        .bg-text {
+            position: absolute;
+            color: rgba(247, 223, 30, 0.03);
+            font-family: monospace;
+            font-size: 12px;
+            z-index: 0;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .content-wrapper {
+            width: 100%;
+            max-width: 540px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            position: relative;
+            margin: 20px 0;
+            text-align: left;
+            align-items: flex-start;
+        }
+
+        .label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        h1 {
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--js-yellow), var(--js-gold), var(--js-amber));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 20px rgba(247, 223, 30, 0.3);
+        }
+
+        .slide-1 h1 {
+            font-size: clamp(2.8rem, 10vw, 4.8rem);
+            line-height: 1.1;
+        }
+        .slide-2 h1, .slide-3 h1, .slide-4 h1, .slide-5 h1 {
+            font-size: clamp(2rem, 7vw, 3rem);
+            line-height: 1.2;
+        }
+
+        p {
+            line-height: 1.4;
+            color: var(--text-muted);
+        }
+        .slide-1 p {
+            font-size: 1rem;
+        }
+        .slide-2 p, .slide-3 p, .slide-4 p, .slide-5 p {
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            background: rgba(247, 223, 30, 0.12);
+            color: var(--js-yellow);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            border: 1px solid rgba(247, 223, 30, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            width: fit-content;
+            letter-spacing: 0.5px;
+        }
+        .badge i {
+            font-size: 0.7rem;
+        }
+
+        .editor-window {
+            background: #0a0c10;
+            border-radius: 16px;
+            border: 1px solid rgba(247, 223, 30, 0.2);
+            overflow: hidden;
+            width: 100%;
+        }
+        .editor-window pre {
+            margin: 0;
+            padding: 12px;
+            background: transparent;
+            font-size: 0.7rem;
+            line-height: 1.4;
+            overflow-x: auto;
+        }
+        .editor-window code {
+            font-family: var(--font-code);
+            font-size: 0.7rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .js-logo svg {
+            width: 52px;
+            height: 52px;
+            filter: drop-shadow(0 0 8px rgba(247, 223, 30, 0.5));
+        }
+
+        .animate-content {
+            opacity: 0;
+            will-change: transform, opacity, filter;
+        }
+
+        @media (max-width: 480px) {
+            .content-wrapper {
+                gap: 10px;
+                margin: 12px 0;
+                max-width: 100%;
+            }
+            .slide-1 p {
+                font-size: 0.9rem;
+            }
+            .slide-2 p, .slide-3 p, .slide-4 p, .slide-5 p {
+                font-size: 0.8rem;
+            }
+            .editor-window pre {
+                padding: 10px;
+                font-size: 0.65rem;
+            }
+            .js-logo svg {
+                width: 42px;
+                height: 42px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="cinema-container">
+    <div class="horizontal-track" id="horizontalTrack">
+        <!-- SLIDE 1: Portada -->
+        <section class="slide slide-1">
+            <div class="bg-text" style="top: 10%; left: 8%;">const { name, age } = user</div>
+            <div class="bg-text" style="top: 30%; right: 12%;">const { address: { city } } = data</div>
+            <div class="bg-text" style="bottom: 20%; left: 12%;">const [first, second] = array</div>
+            
+            <div class="content-wrapper animate-content">
+                <div class="js-logo">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 630 630">
+                        <rect width="630" height="630" fill="#f7df1e"/>
+                        <path d="m423.2 492.19c12.69 20.72 29.2 35.95 58.4 35.95 24.53 0 40.2-12.26 40.2-29.2 0-20.3-16.1-27.49-43.1-39.3l-14.8-6.35c-42.72-18.2-71.1-41-71.1-89.2 0-44.4 33.83-78.2 86.7-78.2 37.64 0 64.7 13.1 84.2 47.4l-46.1 29.6c-10.15-18.2-21.1-25.37-38.1-25.37-17.34 0-28.33 9.3-28.33 21.6 0 13.7 10.15 18.7 35.4 29.7l14.8 6.52c46.5 20.4 77.2 40 77.2 93 0 56.3-43 81.2-93.6 81.2-51.1 0-82.7-22.6-99.2-55.8zm-209.1 0c11.4 19.3 28.5 32 54 32 31 0 48-18.6 48-45.1v-193h51.3v195.7c0 54.2-31.7 88.8-86.7 88.8-41.6 0-70.7-18.6-83-46.5z"/>
+                    </svg>
+                </div>
+                <span class="label">JavaScript Ninja</span>
+                <div class="badge"><i class="fas fa-code-branch"></i> Destructuring</div>
+                <h1>
+                    Extrae datos complejos <span class="outline-text">en una línea</span>
+                </h1>
+                <p>Sin repetir nombres de variables. Limpio, rápido y profesional.</p>
+            </div>
+        </section>
+
+        <!-- SLIDE 2: Problema - Código repetitivo -->
+        <section class="slide">
+            <div class="bg-text" style="top: 12%; left: 15%;">user.name, user.age, user.address.city</div>
+            <div class="bg-text" style="top: 45%; right: 10%;">❌ Verboso y tedioso</div>
+            
+            <div class="content-wrapper">
+                <div class="badge animate-content"><i class="fas fa-exclamation-triangle"></i> Problema</div>
+                <h1 class="animate-content">Acceso repetitivo <span class="outline-text">a objetos</span></h1>
+                <div class="editor-window animate-content">
+                    <pre><code class="language-javascript">const user = {
+  name: "Ana",
+  age: 28,
+  address: { city: "Madrid", zip: 28001 }
+};
+
+// ❌ Forma tradicional
+const name = user.name;
+const age = user.age;
+const city = user.address.city;
+console.log(name, age, city);</code></pre>
+                </div>
+                <p class="animate-content">Muchas líneas, repites el nombre del objeto, propenso a errores.</p>
+            </div>
+        </section>
+
+        <!-- SLIDE 3: Solución básica - Object destructuring -->
+        <section class="slide">
+            <div class="bg-text" style="top: 15%; left: 10%;">const { name, age } = user</div>
+            <div class="bg-text" style="top: 45%; right: 12%;">✅ Una línea</div>
+            
+            <div class="content-wrapper">
+                <div class="badge animate-content"><i class="fas fa-magic"></i> Solución básica</div>
+                <h1 class="animate-content">Destructuring de <span class="outline-text">objetos</span></h1>
+                <div class="editor-window animate-content">
+                    <pre><code class="language-javascript">const user = {
+  name: "Ana",
+  age: 28,
+  address: { city: "Madrid" }
+};
+
+// ✅ Extrae propiedades en una línea
+const { name, age } = user;
+console.log(name, age); // Ana 28
+
+// También puedes renombrar
+const { name: userName } = user;
+console.log(userName); // Ana</code></pre>
+                </div>
+                <p class="animate-content">Sintaxis clara y directa.</p>
+            </div>
+        </section>
+
+        <!-- SLIDE 4: Nivel Ninja - Nested, defaults, rest -->
+        <section class="slide">
+            <div class="bg-text" style="top: 12%; left: 15%;">const { address: { city } } = user</div>
+            <div class="bg-text" style="top: 45%; right: 10%;">const [first, ...rest] = array</div>
+            
+            <div class="content-wrapper">
+                <div class="badge animate-content"><i class="fas fa-user-ninja"></i> Nivel Ninja</div>
+                <h1 class="animate-content">Anidado, <span class="outline-text">renombres, defaults y rest</span></h1>
+                <div class="editor-window animate-content">
+                    <pre><code class="language-javascript">// Destructuring anidado
+const { address: { city } } = user;
+console.log(city); // Madrid
+
+// Valores por defecto
+const { age = 18, phone = "000" } = user;
+
+// Rest operator
+const { name, ...rest } = user;
+console.log(rest); // { age: 28, address: {...} }
+
+// Arrays
+const colors = ["red", "green", "blue"];
+const [first, second, third] = colors;
+const [primary, ...secondary] = colors;</code></pre>
+                </div>
+                <p class="animate-content">Extrae datos profundos sin repetir rutas.</p>
+            </div>
+        </section>
+
+        <!-- SLIDE 5: Beneficios y buenas prácticas -->
+        <section class="slide">
+            <div class="bg-text" style="top: 15%; left: 10%;">✅ Menos código</div>
+            <div class="bg-text" style="top: 45%; right: 12%;">✅ Más legible</div>
+            
+            <div class="content-wrapper">
+                <div class="badge animate-content"><i class="fas fa-trophy"></i> Beneficios</div>
+                <h1 class="animate-content">Código <span class="outline-text">más limpio y mantenible</span></h1>
+                <div class="editor-window animate-content">
+                    <pre><code class="language-javascript">// Ejemplo real con API
+fetchUser().then(response => {
+  const { data: { user: { name, email, address: { city } } } } = response;
+  console.log(name, email, city);
+});
+
+// Parámetros de función
+function greet({ name, age }) {
+  console.log(`${name}, ${age} años`);
+}
+
+// Intercambio de variables
+let a = 1, b = 2;
+[a, b] = [b, a];</code></pre>
+                </div>
+                <p class="animate-content"><i class="fas fa-heart"></i> Domina destructuring y escribe como un Ninja JS.</p>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    (function() {
+        if (typeof gsap === 'undefined') return;
+
+        const track = document.getElementById('horizontalTrack');
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const totalSlides = slides.length;
+        let currentIndex = 0;
+        let slideWidth = window.innerWidth;
+        
+        let isDragging = false;
+        let startX = 0;
+        let currentTranslate = 0;
+        let startTransform = 0;
+        
+        const slideAnimated = new Array(totalSlides).fill(false);
+        
+        function updateDimensions() {
+            slideWidth = window.innerWidth;
+            track.style.width = `${totalSlides * slideWidth}px`;
+            const newX = -currentIndex * slideWidth;
+            gsap.set(track, { x: newX });
+            currentTranslate = newX;
+        }
+        
+        function animateSlideContent(index) {
+            if (slideAnimated[index]) return;
+            const slide = slides[index];
+            const elements = slide.querySelectorAll('.animate-content');
+            if (elements.length === 0) return;
+            
+            const effects = [
+                { fromProps: { x: -60, opacity: 0, filter: "blur(6px)" }, toProps: { x: 0, opacity: 1, filter: "blur(0px)" } },
+                { fromProps: { x: 60, opacity: 0, filter: "blur(6px)" }, toProps: { x: 0, opacity: 1, filter: "blur(0px)" } },
+                { fromProps: { y: -50, opacity: 0, filter: "blur(6px)" }, toProps: { y: 0, opacity: 1, filter: "blur(0px)" } },
+                { fromProps: { y: 50, opacity: 0, filter: "blur(6px)" }, toProps: { y: 0, opacity: 1, filter: "blur(0px)" } },
+                { fromProps: { scale: 0.7, opacity: 0, filter: "blur(6px)" }, toProps: { scale: 1, opacity: 1, filter: "blur(0px)" } }
+            ];
+            const effect = effects[Math.floor(Math.random() * effects.length)];
+            
+            gsap.killTweensOf(elements);
+            gsap.set(elements, effect.fromProps);
+            gsap.to(elements, {
+                ...effect.toProps,
+                duration: 0.6,
+                stagger: 0.06,
+                ease: "back.out(0.4)",
+                overwrite: true
+            });
+            slideAnimated[index] = true;
+        }
+        
+        function snapToIndex(index, animate = true) {
+            index = Math.min(Math.max(index, 0), totalSlides - 1);
+            if (index === currentIndex) return;
+            const targetX = -index * slideWidth;
+            currentIndex = index;
+            if (animate) {
+                gsap.to(track, {
+                    x: targetX,
+                    duration: 0.4,
+                    ease: "power2.out",
+                    onUpdate: () => { currentTranslate = targetX; },
+                    onComplete: () => animateSlideContent(currentIndex)
+                });
+            } else {
+                gsap.set(track, { x: targetX });
+                currentTranslate = targetX;
+                animateSlideContent(currentIndex);
+            }
+        }
+        
+        function getNearestIndex() {
+            const currentX = -currentTranslate;
+            const index = Math.round(currentX / slideWidth);
+            return Math.min(Math.max(index, 0), totalSlides - 1);
+        }
+        
+        function onDragStart(e) {
+            e.preventDefault();
+            isDragging = true;
+            startX = e.type === 'mousedown' ? e.clientX : e.touches[0].clientX;
+            startTransform = currentTranslate;
+            track.style.cursor = 'grabbing';
+        }
+        
+        function onDragMove(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            const currentX = e.type === 'mousemove' ? e.clientX : e.touches[0].clientX;
+            const delta = currentX - startX;
+            let newTranslate = startTransform + delta;
+            const maxTranslate = 0;
+            const minTranslate = -(totalSlides - 1) * slideWidth;
+            newTranslate = Math.min(maxTranslate, Math.max(minTranslate, newTranslate));
+            gsap.set(track, { x: newTranslate });
+            currentTranslate = newTranslate;
+        }
+        
+        function onDragEnd() {
+            if (!isDragging) return;
+            isDragging = false;
+            track.style.cursor = 'grab';
+            const nearest = getNearestIndex();
+            snapToIndex(nearest, true);
+        }
+        
+        function initDragEvents() {
+            track.addEventListener('mousedown', onDragStart);
+            window.addEventListener('mousemove', onDragMove);
+            window.addEventListener('mouseup', onDragEnd);
+            track.addEventListener('touchstart', onDragStart, { passive: false });
+            window.addEventListener('touchmove', onDragMove, { passive: false });
+            window.addEventListener('touchend', onDragEnd);
+        }
+        
+        let resizeTimeout;
+        function onResize() {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                updateDimensions();
+                snapToIndex(currentIndex, false);
+            }, 100);
+        }
+        
+        function init() {
+            updateDimensions();
+            initDragEvents();
+            animateSlideContent(0);
+            if (typeof Prism !== 'undefined') Prism.highlightAll();
+            window.addEventListener('resize', onResize);
+        }
+        
+        window.addEventListener('load', init);
+    })();
+</script>
+</body>
+</html>
